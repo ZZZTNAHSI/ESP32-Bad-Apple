@@ -1,3 +1,5 @@
+# old implementation of file compression, here i unpack the 0's and 1's from a txt file instead of a .bin file.
+# code is pretty much the same besides how it i unpack bits. 
 import cv2 as cv
 import numpy as ny
 from PIL import Image
@@ -8,10 +10,13 @@ vid = cv.VideoWriter('badAppleFileCompression/oldBadAppleFileCompression/outputB
 
 
 while True:
+    # reads 384 because for every 8 bits you needs 3 bytes to store a 3 digit number
+    # 128 bytes * 3 = 384 bytes for each frame
     img = f.read(384)
     bytes = b''
     str = ""
     for i in range(len(img)):
+        #adds 3 digits to str and then unpacks the resulting int. 
         str += img[i]
         if ((i + 1) % 3 == 0):
             num = int(str)
