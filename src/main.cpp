@@ -1,25 +1,11 @@
+
+
 #include <Arduino.h>
-// #define R1_PIN_DEFAULT  25
-// #define G1_PIN_DEFAULT  26
-// #define B1_PIN_DEFAULT  27
-// #define R2_PIN_DEFAULT  14
-// #define G2_PIN_DEFAULT  12
-// #define B2_PIN_DEFAULT  13
-
-// #define A_PIN_DEFAULT   23
-// #define B_PIN_DEFAULT   19
-// #define C_PIN_DEFAULT   5
-// #define D_PIN_DEFAULT   17
-            
-// #define LAT_PIN_DEFAULT 4
-// #define OE_PIN_DEFAULT  15
-// #define CLK_PIN_DEFAULT 16
-
-
 #include <Adafruit_Protomatter.h>
 #include "LittleFS.h"
+#include <vector>
 
-uint8_t buffer[256];
+using namespace std;
 
 // RGB pins
 uint8_t rgbPins[] = {
@@ -44,7 +30,12 @@ uint8_t addrPins[] = {
 #define clockPin 16
 
 Adafruit_Protomatter matrix(
-  32, 4, 1, rgbPins, 4, addrPins, clockPin, latchPin, oePin, false);
+  32, 4, 1, rgbPins, 4, addrPins, clockPin, latchPin, oePin, true);
+
+uint8_t buffer[128];
+uint64_t sizeOffile;
+File badAppleData;
+uint64_t curTime = 0;
 
 void setup() {
   Serial.begin(9600);
@@ -57,27 +48,63 @@ void setup() {
     while (1);
   }
 
-  Serial.println("Display initialized!");
-
   bool lfsStatus = LittleFS.begin(true);
 
-  File badAppleData = LittleFS.open("/BadAppleBin.bin", "rb");
-
+  badAppleData = LittleFS.open("/BadAppleBin.bin", "rb");
+  sizeOffile = badAppleData.size();
+  
   if (!badAppleData || !lfsStatus) {
     Serial.println("File failed to open");
     return;
   }
+  Serial.println("Size of file is " + sizeOffile);
 
   uint16_t toRead = 128;
   badAppleData.read(buffer, toRead);
   for (int i = 0; i < 128; i++) {
     Serial.print(buffer[i]);
-  }
+  } 
+
+  matrix.fillScreen(matrix.color565(255, 255, 255));
 
 
 }
 
+vector<uint8_t> IRAM_ATTR calculateFrameData() {
+  vector<uint8_t> frameData;
+  for(int i = 0; i < 128; i++) {
+    uint8_t byte = buffer[i];
+    for(int x = 0; x < 8; x++){
+      uint8_t bit = (byte >> x) & 1;
+      frameData.push_back(bit);
+    }
+  }
+  return frameData;
+
+}
+
+
+// for 30fps 33 ms delay is ideal. 
+
 void loop() {
+  // if (sizeOffile > 0 && millis() - curTime > 33) {
+  //   matrix.fillScreen(0);
+  //   curTime = millis();
+  //   Serial.println("FrameCount: " + matrix.getFrameCount());
+  //   badAppleData.read(buffer, 128);
+  //   vector<uint8_t> frameData = calculateFrameData();
+  //    Serial.printf("FrameCount: %lu, framData size: %du", matrix.getFrameCount(), frameData.size());
+  //   uint32_t count = 0;
+  //   for(int x = 0; x < 32; x++) {
+  //     for(int y = 0; y < 32; y++) {
+  //       matrix.drawPixel(x, y, frameData[count] == 1 ? matrix.color565(255, 255, 255) : matrix.color565(0,0,0));
+  //       count++;
+  //     }
+  //   }
+  //   matrix.show();
+  //   sizeOffile -= 128;
+
+  // }
 
   
 }
