@@ -2,7 +2,7 @@
 
 ⚠️AI WAS NOT USED IN THE CREATION OF THE CODE⚠️
 
-(although I did somewhat use it for this readme)
+[Watch it here](https://www.youtube.com/watch?v=W_RBGxRrnXM)
 
 Using the ESP32 I project the Bad Apple!! music video onto a 32x32 led matrix. The data for the music video is compressed and stored on ESP32's flash and replayed. 
 
