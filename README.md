@@ -4,16 +4,16 @@
 
 [Watch it here](https://www.youtube.com/watch?v=W_RBGxRrnXM)
 
-Using the ESP32 I project the Bad Apple!! music video onto a 32x32 led matrix. The data for the music video is compressed and stored on ESP32's flash and replayed. 
+Using the ESP32, I project the Bad Apple!! music video onto a 32x32 LED matrix. The data for the music video is compressed and stored on the ESP32's flash and replayed. 
 
 ## How It Works
 
 ### 1. Video Compression
- - Each pixel represents a 1 or 0, every 8 bits gets converted into a number which is stored as a byte in the generated `FrameData.bin` file. 
+ - Each pixel represents a 1 or 0; every 8 bits get converted into a number which is stored as a byte in the generated `FrameData.bin` file. 
 ```
  One frame of 32x32 video: 1024 bytes
 
- BUT the video is purely black white.
+ BUT the video is purely black and white.
 
  space = 0
  _ = 1
@@ -21,13 +21,13 @@ Using the ESP32 I project the Bad Apple!! music video onto a 32x32 led matrix. T
  _   _ __ = 8 bytes
  1001011 <-- gets converted into an integer of one byte
 
- This unsigned integer (in this case 75) gets stored as one byte compared to 8 so it's 8x more efficient. 
+ This unsigned integer (in this case 75) gets stored as one byte compared to 8, so it's 8x more efficient. 
  
  ```
 ### 2. ESP32 Playback
 
-- `Main.cpp` then reads that compressed `FrameData.bin` file and decompressed the file so it gets the full frame data. It then writes to each pixel on the matrix and draws the frame. 
-- The original video is 30fps so we do this every ~33 milliseconds. 
+- `Main.cpp` then reads that compressed `FrameData.bin` file and decompresses the file so it gets the full frame data. It then writes to each pixel on the matrix and draws the frame. 
+- The original video is 30 fps, so we do this every ~33 milliseconds. 
 
 ## Hardware Requirements
 
@@ -35,7 +35,7 @@ Using the ESP32 I project the Bad Apple!! music video onto a 32x32 led matrix. T
 -   [32x32 LED matrix](https://www.adafruit.com/product/607)
 -   [5V power supply](https://www.adafruit.com/product/1466)
 -   [2.1mm jack](https://www.adafruit.com/product/368)
--   Jumpes wires, breadboard, and a micro-usb cable
+-   Jumper wires, breadboard, and a micro-USB cable
 
 ## Wiring / Pinout
 
